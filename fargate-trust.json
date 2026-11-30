@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "Service": "eks-fargate-pods.amazonaws.com" },
+    "Action": "sts:AssumeRole",
+    "Condition": {
+      "ArnLike": {
+        "aws:SourceArn": "arn:aws:eks:ap-south-1:026090517804:fargateprofile/lifefit-eks-console/*"
+      }
+    }
+  }]
+}
