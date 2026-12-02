@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lifefit-frontend-service
+  namespace: lifefit
+  labels:
+    app: lifefit-frontend
+spec:
+  selector:
+    app: lifefit-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP

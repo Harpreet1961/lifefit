@@ -3,8 +3,18 @@ FROM node:24-bookworm-slim AS deps
 
 WORKDIR /app
 
-COPY package*.json ./
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    && mkdir -p /app/certs \
+    && curl -fsSL --retry 3 \
+       https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem \
+       -o /app/certs/global-bundle.pem \
+    && chmod 644 /app/certs/global-bundle.pem \
+    && test -s /app/certs/global-bundle.pem \
+    && rm -rf /var/lib/apt/lists/*
 
+COPY package*.json ./
 RUN npm ci --omit=dev
 
 FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runner
@@ -14,11 +24,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY --from=deps --chown=nonroot:nonroot /app/node_modules ./node_modules
-
+COPY --from=deps --chown=nonroot:nonroot /app/certs/global-bundle.pem ./certs/global-bundle.pem
 COPY --chown=nonroot:nonroot src ./src
-
-# Add AWS RDS CA certificate
-COPY --chown=nonroot:nonroot certs/global-bundle.pem ./certs/global-bundle.pem
 
 EXPOSE 5050
 
