@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: 462499866506.dkr.ecr.ap-south-1.amazonaws.com/lifefit-frontend:3.0
+          image: 026090514356.dkr.ecr.ap-south-1.amazonaws.com/lifefit-frontend:3.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
