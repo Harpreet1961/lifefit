@@ -1,0 +1,48 @@
+
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: lifefit-app-config
+  namespace: lifefit
+
+spec:
+  refreshInterval: 5m
+
+  secretStoreRef:
+    name: lifefit-aws-parameterstore
+    kind: ClusterSecretStore
+
+  target:
+    name: lifefit-app-config
+    creationPolicy: Owner
+    deletionPolicy: Retain
+
+    template:
+      engineVersion: v2
+      data:
+        database.json: |
+          {
+            "host": "{{ .DB_HOST }}",
+            "port": {{ .DB_PORT }},
+            "database": "{{ .DB_NAME }}",
+            "user": "lifefit",
+            "ssl": true
+          }
+
+  data:
+    - secretKey: DB_HOST
+      remoteRef:
+        key: /lifefit/config/backend/DB_HOST
+
+    - secretKey: DB_NAME
+      remoteRef:
+        key: /lifefit/config/backend/DB_NAME
+
+    - secretKey: DB_PORT
+      remoteRef:
+        key: /lifefit/config/backend/DB_PORT
+
+    - secretKey: NODE_ENV
+      remoteRef:
+        key: /lifefit/config/backend/NODE_ENV
+

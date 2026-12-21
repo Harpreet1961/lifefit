@@ -6,16 +6,19 @@ metadata:
   namespace: lifefit
   labels:
     app: lifefit-backend
-    
+
 spec:
   replicas: 2
+
   selector:
     matchLabels:
       app: lifefit-backend
+
   template:
     metadata:
       labels:
         app: lifefit-backend
+
     spec:
       containers:
         - name: backend
@@ -28,6 +31,12 @@ spec:
           env:
             - name: PORT
               value: "5050"
+
+            - name: NODE_ENV
+              valueFrom:
+                secretKeyRef:
+                  name: lifefit-app-config
+                  key: NODE_ENV
 
             - name: DB_PASSWORD
               valueFrom:
@@ -62,6 +71,8 @@ spec:
 
       volumes:
         - name: backend-config
-          configMap:
-            name: lifefit-backend-config
-
+          secret:
+            secretName: lifefit-app-config
+            items:
+              - key: database.json
+                path: database.json
