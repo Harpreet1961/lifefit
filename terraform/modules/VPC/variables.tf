@@ -1,0 +1,30 @@
+##### variables for VPC module
+variable "vpc_enabled" {
+    description = "Enable VPC module"
+    type        = bool
+    default     = true
+}
+
+variable "tfc_vpc_object"  {
+    description = "VPC object values"
+    type= map(object({
+        vpc_name = string
+        vpc_cidr = string
+        igw_enabled = bool
+        
+    }))
+  
+}
+
+variable "tfc_subnet_object"  {
+    description = "Subnet object values"
+    type= map(object({
+        subnet_name = string
+        subnet_cidr = string
+        map_public_ip_on_launch = bool
+        vpc_key = string
+        availability_zone = string
+        subnet_type = string
+    }))
+  
+}
