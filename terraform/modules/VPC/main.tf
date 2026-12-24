@@ -8,6 +8,8 @@ locals {
 resource "aws_vpc" "vpc" {
   for_each   = local.vpc_object
   cidr_block = each.value.vpc_cidr
+  enable_dns_support   = each.value.enable_dns_support
+  enable_dns_hostnames = each.value.enable_dns_hostnames
   tags = {
     Name = each.value.vpc_name
   }
@@ -21,6 +23,7 @@ resource "aws_subnet" "public_subnet" {
   map_public_ip_on_launch = each.value.map_public_ip_on_launch
   tags = {
     Name = "${each.value.subnet_name}-public"
+    "kubernetes.io/role/elb" = "1"
   }
 }
 resource "aws_subnet" "private_subnet" {
@@ -31,6 +34,7 @@ resource "aws_subnet" "private_subnet" {
   map_public_ip_on_launch = each.value.map_public_ip_on_launch
   tags = {
     Name = "${each.value.subnet_name}-private"
+    "kubernetes.io/role/internal-elb" = "1"
   }
 }
 
