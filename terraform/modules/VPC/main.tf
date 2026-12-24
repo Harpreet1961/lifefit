@@ -80,9 +80,9 @@ resource "aws_route_table" "private_rt" {
   vpc_id   = aws_vpc.vpc[each.value.vpc_key].id
   route {
     cidr_block = "0.0.0.0/0"
-    nat_gateway_id = [
-    for k, v in aws_nat_gateway.nat_gw : v.id if local.public_subnet_object[k].vpc_key == each.value.vpc_key][0]
-
+    nat_gateway_id = var.nat_gateway_strategies == "single" ? [
+      for k, v in aws_nat_gateway.nat_gw : v.id if local.public_subnet_object[k].vpc_key == each.value.vpc_key][0] : [
+    for k, v in aws_nat_gateway.nat_gw : v.id if local.public_subnet_object[k].vpc_key == each.value.vpc_key && local.public_subnet_object[k].availability_zone == each.value.availability_zone][0]
   }
   tags = {
     Name = "${each.value.subnet_name}-private-rt"

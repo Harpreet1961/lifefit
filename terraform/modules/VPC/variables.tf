@@ -28,3 +28,13 @@ variable "tfc_subnet_object" {
   }))
 
 }
+
+variable "nat_gateway_strategies" {
+  description = "Strategies for NAT gateway deployment"
+  type        = string
+  default     = "single" # Options: "single" or "multiple"
+  validation {
+    condition     = contains(["single", "multiple"], var.nat_gateway_strategies)
+    error_message = "Invalid NAT gateway strategy. Allowed values are 'single' or 'multiple'."
+  }
+}
